@@ -1,0 +1,380 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Toán 6: Giá trị phân số của một số</title>
+    <!-- MathJax for high-quality math rendering -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <!-- Tailwind CSS for modern UI -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Lexend:wght@300;400;600;700&display=swap');
+        
+        body {
+            font-family: 'Lexend', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+
+        .glass-morphism {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        .btn-option {
+            transition: all 0.2s ease;
+            border: 2px solid #e2e8f0;
+        }
+
+        .btn-option:hover:not(:disabled) {
+            background-color: #f0f9ff;
+            border-color: #3b82f6;
+            transform: scale(1.02);
+        }
+
+        .timer-low {
+            color: #ef4444;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+
+        .progress-bar {
+            transition: width 0.5s ease-in-out;
+        }
+
+        .score-pop {
+            animation: pop 0.4s ease-out;
+        }
+
+        @keyframes pop {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+    <div id="app" class="w-full max-w-3xl glass-morphism p-6 md:p-10">
+        <!-- Start Screen -->
+        <div id="start-screen" class="text-center">
+            <div class="mb-6 flex justify-center">
+                <div class="bg-blue-100 p-4 rounded-full">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-12 w-12 text-blue-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z" />
+                    </svg>
+                </div>
+            </div>
+            <h1 class="text-3xl font-bold text-blue-800 mb-2">Chinh Phục Phân Số</h1>
+            <p class="text-gray-600 mb-4 italic">"Đúng +2 điểm | Sai -1 điểm"</p>
+            <div class="bg-yellow-50 p-4 rounded-xl mb-8 text-sm text-yellow-800 border border-yellow-100">
+                ⚡ <strong>Luật chơi:</strong> Hãy trả lời thật nhanh và chính xác để tích lũy điểm số cao nhất!
+            </div>
+            
+            <div class="max-w-xs mx-auto mb-8">
+                <label class="block text-sm font-medium text-gray-700 mb-2">Hào kiệt tên gì?</label>
+                <input type="text" id="student-name" placeholder="Nhập tên của bạn..." 
+                    class="w-full p-3 rounded-xl border-2 border-gray-200 focus:border-blue-500 outline-none text-center font-bold text-lg shadow-sm">
+            </div>
+            
+            <button onclick="initQuiz()" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-4 px-12 rounded-2xl text-xl shadow-lg transition-all transform hover:-translate-y-1">
+                BẮT ĐẦU THỬ THÁCH
+            </button>
+        </div>
+
+        <!-- Quiz Screen -->
+        <div id="quiz-screen" class="hidden">
+            <div class="flex justify-between items-start mb-6">
+                <div>
+                    <p class="text-xs text-gray-400 uppercase tracking-wider font-bold">Người chơi</p>
+                    <p id="display-name" class="font-bold text-blue-700"></p>
+                </div>
+                <div class="flex gap-6">
+                    <div class="text-right">
+                        <p class="text-xs text-gray-400 uppercase tracking-wider font-bold text-green-600">Điểm số</p>
+                        <p id="current-points" class="text-2xl font-black text-green-600">0</p>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-gray-400 uppercase tracking-wider font-bold">Thời gian</p>
+                        <p id="timer" class="text-2xl font-black text-blue-600">05:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Progress Bar -->
+            <div class="w-full bg-gray-200 rounded-full h-2.5 mb-8">
+                <div id="progress-bar" class="progress-bar bg-blue-600 h-2.5 rounded-full" style="width: 0%"></div>
+            </div>
+
+            <div id="question-area" class="space-y-6">
+                <div class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm relative">
+                    <h3 class="text-blue-500 font-bold mb-2 uppercase text-xs tracking-widest">Câu hỏi <span id="q-number">1</span>/10</h3>
+                    <div id="question-text" class="text-xl text-gray-800 font-medium leading-relaxed"></div>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <button onclick="showHint()" class="flex items-center text-orange-600 text-sm font-bold hover:underline">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="H13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                        </svg>
+                        Gợi ý kiến thức
+                    </button>
+                    <div id="hint-text" class="hidden flex-1 p-3 bg-orange-50 border-l-4 border-orange-400 rounded text-xs text-orange-800 italic"></div>
+                </div>
+
+                <div id="options-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Options -->
+                </div>
+
+                <!-- Feedback & Explanation -->
+                <div id="result-box" class="hidden p-5 rounded-2xl">
+                    <div class="flex items-center justify-between mb-2">
+                        <p id="feedback-msg" class="font-bold text-lg"></p>
+                        <span id="point-change" class="text-lg font-black px-3 py-1 rounded-full"></span>
+                    </div>
+                    <div id="explanation" class="text-sm bg-white bg-opacity-50 p-3 rounded-xl border border-white"></div>
+                </div>
+
+                <div class="flex justify-end pt-4">
+                    <button id="next-btn" onclick="goToNext()" class="hidden bg-gray-800 text-white px-8 py-3 rounded-xl font-bold hover:bg-black transition-colors">
+                        Câu tiếp theo →
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Final Result Screen -->
+        <div id="final-screen" class="hidden text-center">
+            <div id="medal-icon" class="text-6xl mb-4">🏆</div>
+            <h2 class="text-3xl font-bold text-gray-800 mb-2">Hoàn thành thử thách!</h2>
+            <div class="flex flex-col gap-1 mb-6">
+                <p id="final-points-text" class="text-4xl text-blue-700 font-black"></p>
+                <p id="final-score-text" class="text-sm text-gray-500 font-bold uppercase"></p>
+            </div>
+            <div id="rank-box" class="max-w-md mx-auto p-6 rounded-2xl mb-8"></div>
+            <button onclick="location.reload()" class="bg-blue-600 text-white px-10 py-3 rounded-full font-bold shadow-lg hover:bg-blue-700">LÀM LẠI TỪ ĐẦU</button>
+        </div>
+    </div>
+
+    <script>
+        // --- NGÂN HÀNG CÂU HỎI (QUESTION BANK) ---
+        const questionBank = {
+            basic: [
+                { target: 30, num: 1, den: 2, hint: "Lấy số đó nhân với phân số." },
+                { target: 45, num: 2, den: 3, hint: "Chia cho mẫu rồi nhân với tử." },
+                { target: 100, num: 3, den: 4, hint: "\\(100 \\div 4 \\times 3\\)" },
+                { target: 250, num: 2, den: 5, hint: "\\(250 \\times \\frac{2}{5}\\)" },
+                { target: 1000, num: 7, den: 10, hint: "Bớt một chữ số 0 rồi nhân 7." },
+                { target: 49, num: 4, den: 7, hint: "Học thuộc bảng cửu chương 7." },
+                { target: 72, num: 5, den: 8, hint: "Tính \\(\\frac{1}{8}\\) trước rồi nhân 5." }
+            ],
+            applied: [
+                { 
+                    context: "Bạn Lan có {total} nghìn đồng, bạn đã chi {num}/{den} số tiền để mua sách. Hỏi bạn Lan đã chi bao nhiêu tiền mua sách?",
+                    total: 120, num: 3, den: 4, unit: "nghìn đồng",
+                    hint: "Tính giá trị phân số của tổng số tiền."
+                },
+                { 
+                    context: "Một lớp học có {total} học sinh, trong đó {num}/{den} số học sinh là nữ. Tính số học sinh nữ của lớp.",
+                    total: 42, num: 2, den: 3, unit: "học sinh",
+                    hint: "Nhân tổng số học sinh với phân số chỉ phần học sinh nữ."
+                },
+                { 
+                    context: "Quãng đường từ nhà đến trường dài {total} km. Nam đã đi được {num}/{den} quãng đường. Nam đã đi được bao nhiêu km?",
+                    total: 15, num: 1, den: 3, unit: "km",
+                    hint: "Lấy độ dài toàn bộ quãng đường nhân với phân số đã đi."
+                },
+                { 
+                    context: "Một cửa hàng có {total} kg gạo, ngày đầu bán được {num}/{den} số gạo đó. Khối lượng gạo đã bán là bao nhiêu?",
+                    total: 200, num: 3, den: 5, unit: "kg",
+                    hint: "Tính giá trị phân số của tổng khối lượng gạo."
+                },
+                { 
+                    context: "Bố cho An {total} đồng. An dùng {num}/{den} số tiền để tiết kiệm. An tiết kiệm được bao nhiêu tiền?",
+                    total: 500000, num: 2, den: 5, unit: "đồng",
+                    hint: "Tính giá trị số tiền tiết kiệm từ tổng số tiền bố cho."
+                }
+            ]
+        };
+
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let correctCount = 0;
+        let totalPoints = 0;
+        let timer;
+        let timeLeft = 300;
+
+        function initQuiz() {
+            const name = document.getElementById('student-name').value.trim();
+            if (!name) return alert("Vui lòng cho biết quý danh!");
+            
+            const basics = [...questionBank.basic].sort(() => 0.5 - Math.random()).slice(0, 5);
+            const applieds = [...questionBank.applied].sort(() => 0.5 - Math.random()).slice(0, 5);
+            
+            currentQuestions = [...formatBasics(basics), ...formatApplieds(applieds)];
+            
+            document.getElementById('display-name').innerText = name;
+            document.getElementById('start-screen').classList.add('hidden');
+            document.getElementById('quiz-screen').classList.remove('hidden');
+            
+            loadQuestion();
+            startTimer();
+        }
+
+        function formatBasics(list) {
+            return list.map(q => {
+                const ans = (q.target * q.num) / q.den;
+                return {
+                    text: `Tính giá trị của \\(\\frac{${q.num}}{${q.den}}\\) của ${q.target}:`,
+                    ans: ans,
+                    options: generateOptions(ans),
+                    explain: `Quy tắc: \\(${q.target} \\cdot \\frac{${q.num}}{${q.den}} = ${ans}\\).`,
+                    hint: q.hint
+                };
+            });
+        }
+
+        function formatApplieds(list) {
+            return list.map(q => {
+                const ans = (q.total * q.num) / q.den;
+                const text = q.context.replace('{total}', q.total.toLocaleString('vi-VN')).replace('{num}', q.num).replace('{den}', q.den);
+                return {
+                    text: text,
+                    ans: ans,
+                    options: generateOptions(ans, q.unit),
+                    explain: `Lời giải: \\(${q.total.toLocaleString('vi-VN')} \\cdot \\frac{${q.num}}{${q.den}} = ${ans.toLocaleString('vi-VN')}\\) (${q.unit}).`,
+                    hint: q.hint
+                };
+            });
+        }
+
+        function generateOptions(correct, unit = "") {
+            let opts = new Set([correct]);
+            while(opts.size < 4) {
+                let offset = Math.floor(Math.random() * 10) + 1;
+                let wrong = Math.random() > 0.5 ? correct + offset : correct - offset;
+                if(wrong > 0 && wrong !== correct) opts.add(wrong);
+            }
+            return Array.from(opts).sort(() => 0.5 - Math.random()).map(v => unit ? `${v.toLocaleString('vi-VN')} ${unit}` : v.toLocaleString('vi-VN'));
+        }
+
+        function loadQuestion() {
+            const q = currentQuestions[currentIndex];
+            document.getElementById('q-number').innerText = currentIndex + 1;
+            document.getElementById('question-text').innerHTML = q.text;
+            document.getElementById('hint-text').classList.add('hidden');
+            document.getElementById('hint-text').innerText = q.hint;
+            document.getElementById('progress-bar').style.width = `${(currentIndex / 10) * 100}%`;
+            
+            const grid = document.getElementById('options-grid');
+            grid.innerHTML = "";
+            q.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = "btn-option bg-white p-4 rounded-xl font-bold text-gray-700 shadow-sm";
+                btn.innerText = opt;
+                btn.onclick = () => checkAnswer(opt, btn);
+                grid.appendChild(btn);
+            });
+            
+            document.getElementById('result-box').className = "hidden p-5 rounded-2xl";
+            document.getElementById('next-btn').classList.add('hidden');
+            MathJax.typeset();
+        }
+
+        function checkAnswer(selectedText, btn) {
+            const q = currentQuestions[currentIndex];
+            // Normalize for comparison
+            const val = selectedText.replace(/[^0-9]/g, '');
+            const correctVal = q.ans.toString();
+            const isCorrect = val === correctVal;
+            
+            const resultBox = document.getElementById('result-box');
+            const pointDisplay = document.getElementById('current-points');
+            const pointChange = document.getElementById('point-change');
+            
+            document.querySelectorAll('.btn-option').forEach(b => b.disabled = true);
+            
+            if(isCorrect) {
+                correctCount++;
+                totalPoints += 2;
+                resultBox.className = "p-5 rounded-2xl bg-green-100 text-green-800 block";
+                document.getElementById('feedback-msg').innerText = "CHÍNH XÁC! 🎉";
+                pointChange.innerText = "+2";
+                pointChange.className = "text-lg font-black px-3 py-1 rounded-full bg-green-200 text-green-700";
+                btn.classList.add('bg-green-500', 'text-white', 'border-green-600');
+            } else {
+                totalPoints -= 1;
+                resultBox.className = "p-5 rounded-2xl bg-red-100 text-red-800 block";
+                document.getElementById('feedback-msg').innerText = "SAI RỒI... 🥺";
+                pointChange.innerText = "-1";
+                pointChange.className = "text-lg font-black px-3 py-1 rounded-full bg-red-200 text-red-700";
+                btn.classList.add('bg-red-500', 'text-white', 'border-red-600');
+            }
+            
+            // Cập nhật điểm trên UI
+            pointDisplay.innerText = totalPoints;
+            pointDisplay.classList.add('score-pop');
+            setTimeout(() => pointDisplay.classList.remove('score-pop'), 400);
+
+            document.getElementById('explanation').innerHTML = `<b>Giải thích:</b> ${q.explain}`;
+            document.getElementById('next-btn').classList.remove('hidden');
+            MathJax.typeset();
+        }
+
+        function goToNext() {
+            currentIndex++;
+            if(currentIndex < 10) {
+                loadQuestion();
+            } else {
+                endQuiz();
+            }
+        }
+
+        function showHint() {
+            document.getElementById('hint-text').classList.toggle('hidden');
+        }
+
+        function startTimer() {
+            timer = setInterval(() => {
+                timeLeft--;
+                const m = Math.floor(timeLeft / 60);
+                const s = timeLeft % 60;
+                const display = document.getElementById('timer');
+                display.innerText = `${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}`;
+                if(timeLeft < 30) display.classList.add('timer-low');
+                if(timeLeft <= 0) endQuiz();
+            }, 1000);
+        }
+
+        function endQuiz() {
+            clearInterval(timer);
+            document.getElementById('quiz-screen').classList.add('hidden');
+            document.getElementById('final-screen').classList.remove('hidden');
+            
+            document.getElementById('final-points-text').innerText = `${totalPoints} Điểm`;
+            document.getElementById('final-score-text').innerText = `Số câu đúng: ${correctCount}/10`;
+            
+            const rankBox = document.getElementById('rank-box');
+            if(totalPoints >= 15) {
+                rankBox.innerHTML = "🏆 <b>Bậc Thầy Phân Số!</b><br>Kỹ năng tính toán của bạn thật đáng kinh ngạc. Phần thưởng xứng đáng dành cho bạn!";
+                rankBox.className = "max-w-md mx-auto p-6 rounded-2xl mb-8 bg-yellow-100 text-yellow-800 border-2 border-yellow-400 shadow-inner";
+            } else if (totalPoints >= 5) {
+                rankBox.innerHTML = "🌟 <b>Chiến Binh Kiên Cường!</b><br>Bạn đã nỗ lực rất tốt. Hãy cẩn thận hơn để tránh bị trừ điểm ở lần sau nhé!";
+                rankBox.className = "max-w-md mx-auto p-6 rounded-2xl mb-8 bg-blue-100 text-blue-800 border-2 border-blue-400 shadow-inner";
+            } else {
+                rankBox.innerHTML = "🌱 <b>Mầm Non Cần Cố Gắng!</b><br>Điểm số chưa cao nhưng đừng bỏ cuộc. Hãy ôn lại kiến thức và chinh phục lại từ đầu nhé!";
+                rankBox.className = "max-w-md mx-auto p-6 rounded-2xl mb-8 bg-gray-100 text-gray-800 border-2 border-gray-400 shadow-inner";
+            }
+        }
+    </script>
+</body>
+</html>
